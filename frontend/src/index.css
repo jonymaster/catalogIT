@@ -245,3 +245,14 @@ html.dark ::selection { background: var(--accent-soft); color: var(--accent-stro
 
 /* Modal helpers used by CommandPalette / dialogs */
 .noscroll { overflow: hidden; }
+
+html:has(.mobile-navigation[open]) { overflow: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-navigation[open] { animation: drawer-enter 180ms ease-out; }
+}
+
+@keyframes drawer-enter {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}

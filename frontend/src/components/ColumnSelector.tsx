@@ -65,7 +65,7 @@ export function ColumnSelector<T>({
   }
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative max-md:w-full" ref={ref}>
       <button
         type="button"
         onClick={() => setOpen(!open)}
@@ -88,7 +88,7 @@ export function ColumnSelector<T>({
       </button>
 
       {open && (
-        <div className="absolute right-0 z-20 mt-1 max-h-[min(70vh,28rem)] w-80 overflow-y-auto rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 py-1 shadow-lg">
+        <div className="max-md:static max-md:w-full max-md:[&_button]:min-h-8 absolute right-0 z-20 mt-1 max-h-[min(70vh,28rem)] w-80 overflow-y-auto rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 py-1 shadow-lg">
           <div className="px-3 py-2 text-xs font-semibold tracking-wide text-gray-500 dark:text-gray-400 uppercase">
             Visible (drag to reorder)
           </div>
@@ -166,6 +166,7 @@ export function ColumnSelector<T>({
                 <label className="flex shrink-0 cursor-pointer items-center pl-1">
                   <input
                     type="checkbox"
+                    aria-label={columnLabel(col)}
                     checked
                     onChange={() => toggle(key)}
                     className="h-3.5 w-3.5 rounded border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-brand-500/30"

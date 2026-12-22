@@ -1,3 +1,6 @@
+import { RecordDialog } from "../components/RecordDialog";
+import { useListLayout } from "../hooks/useListLayout";
+import { MobileCards, MobileListControls } from "../components/MobileList";
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import client from "../api/client";
@@ -39,7 +42,17 @@ function userListFullName(u: User): string {
   return `${u.first_name} ${u.last_name}`.trim();
 }
 
+const peopleFields = [
+  { key: "name", label: "Name", filterType: "text", read: userMonogramName },
+  { key: "role", label: "Role", filterType: "select", read: (u: User) => u.role, getFilterOptions: () => [...ROLES] },
+  { key: "status", label: "Status", filterType: "select", read: (u: User) => u.is_active ? "Active" : "Inactive", getFilterOptions: () => ["Active", "Inactive"] },
+  { key: "department", label: "Department", filterType: "text", read: (u: User) => u.department ?? "" },
+] as const;
+
 export function Users() {
+  const layout = useListLayout();
+  const [filters, setFilters] = useState<Record<string, string | string[]>>({});
+  const [sort, setSort] = useState<{ key: string | null; direction: "asc" | "desc" | null }>({ key: null, direction: null });
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -69,9 +82,8 @@ export function Users() {
   }, []);
 
   const filtered = useMemo(() => {
-    if (!search) return users;
     const q = search.toLowerCase();
-    return users.filter(
+    const matches = !search ? users : users.filter(
       (u) =>
         u.first_name.toLowerCase().includes(q) ||
         u.last_name.toLowerCase().includes(q) ||
@@ -79,7 +91,17 @@ export function Users() {
         u.email.toLowerCase().includes(q) ||
         (u.department ?? "").toLowerCase().includes(q),
     );
-  }, [users, search]);
+    if (!layout.mobile) return matches;
+    const result = matches.filter((user) => peopleFields.every(({ key, read }) => {
+      const value = filters[key];
+      if (!value?.length) return true;
+      return Array.isArray(value) ? value.includes(read(user))
+        : read(user).toLowerCase().includes(value.trim().toLowerCase());
+    }));
+    const field = peopleFields.find((f) => f.key === sort.key);
+    if (field) result.sort((a, b) => field.read(a).localeCompare(field.read(b)) * (sort.direction === "desc" ? -1 : 1));
+    return result;
+  }, [users, search, layout.mobile, filters, sort]);
 
   const columns = useMemo<Column<User>[]>(
     () => [
@@ -226,20 +248,20 @@ export function Users() {
     <>
     <PageTransition>
     <div>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3 max-md:grid max-md:grid-cols-[1fr_auto] max-md:items-center max-md:gap-2">
+        <div className="max-md:contents">
           <h1
             className="text-fg"
             style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em", margin: 0 }}
           >
             People
           </h1>
-          <p className="mt-1 text-[13px] text-fg-3">
+          <p className="mt-1 text-[13px] text-fg-3 max-md:col-span-2 max-md:mt-0">
             Manage user roles and access. {users.length} user
             {users.length !== 1 ? "s" : ""}.
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2 max-md:row-start-1 max-md:col-start-2 max-md:[&_button]:min-h-10">
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
@@ -254,31 +276,67 @@ export function Users() {
         <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
       ) : (
         <>
-          <div className="mb-4 max-w-sm">
+          <div className="mb-4 md:max-w-sm">
             <SearchInput
               value={search}
               onChange={setSearch}
+              inputClassName="max-md:min-h-11 max-md:text-base"
               placeholder="Search users..."
             />
           </div>
-          <DataTable
-            columns={columns}
-            data={filtered}
-            striped
-            primaryColumnKey="name"
-          />
+          {layout.mobile && (
+            <div className="mb-4 space-y-2">
+              <MobileListControls {...layout} fields={[...peopleFields]} rows={users}
+                filters={filters} setFilters={setFilters} sort={sort} setSort={setSort} />
+              <div className="flex items-center justify-between text-xs text-fg-3">
+                <span>{filtered.length} / {users.length} users</span>
+                {(search || sort.key || Object.values(filters).some((v) => v.length)) && (
+                  <button type="button" className="min-h-10 text-accent" onClick={() => {
+                    setSearch("");
+                    setFilters({});
+                    setSort({ key: null, direction: null });
+                  }}>Clear all filters</button>
+                )}
+              </div>
+            </div>
+          )}
+          {layout.mobile && !layout.table ? (
+            <MobileCards rows={filtered} render={(user) => (
+              <Link to={`/users/${user.id}`} className="block h-full space-y-2 rounded-lg border border-border bg-surface p-4 shadow-sm">
+                <div className="flex items-center gap-2 font-semibold">
+                  <Monogram name={userMonogramName(user)} seed={user.id} size={30} />
+                  {userListFullName(user) || user.display_name || user.email}
+                </div>
+                <p className="text-fg-2">{user.email}</p>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-fg-3">
+                  <Badge color={user.is_active ? "green" : "red"}>{user.is_active ? "Active" : "Inactive"}</Badge>
+                  <span className="capitalize">{user.role}</span>
+                  {user.department}
+                </div>
+              </Link>
+            )} />
+          ) : (
+            <DataTable
+              columns={columns}
+              data={filtered}
+              striped
+              primaryColumnKey="name"
+            />
+          )}
         </>
       )}
     </div>
     </PageTransition>
 
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
+        <RecordDialog
+          busy={creating}
+          onDismiss={() => setCreateOpen(false)}
+          titleId="create-user-title"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4"
+        >
           <div
             className="my-auto max-h-[min(90vh,calc(100dvh-2rem))] w-full max-w-lg overflow-y-auto rounded-lg border border-gray-200 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-900"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="create-user-title"
           >
             <h2 id="create-user-title" className="text-lg font-medium text-gray-900 dark:text-gray-100">
               Add user
@@ -287,8 +345,8 @@ export function Users() {
               Creates a manually provisioned account (local password).
             </p>
             <form onSubmit={submitCreate} className="mt-4 space-y-3">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="sm:col-span-2">
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="md:col-span-2">
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-200">Email</label>
                   <input
                     type="email"
@@ -316,7 +374,7 @@ export function Users() {
                     className="mt-0.5 w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 py-1.5 text-sm"
                   />
                 </div>
-                <div className="sm:col-span-2">
+                <div className="md:col-span-2">
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-200">Display name</label>
                   <input
                     value={createForm.display_name}
@@ -324,7 +382,7 @@ export function Users() {
                     className="mt-0.5 w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 py-1.5 text-sm"
                   />
                 </div>
-                <div className="sm:col-span-2">
+                <div className="md:col-span-2">
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-200">Department</label>
                   <input
                     value={createForm.department}
@@ -355,7 +413,7 @@ export function Users() {
                   </select>
                 </div>
                 {createForm.role !== "admin" && (
-                  <div className="sm:col-span-2 space-y-2">
+                  <div className="md:col-span-2 space-y-2">
                     <label className="flex cursor-pointer items-center gap-2">
                       <input
                         type="checkbox"
@@ -384,7 +442,7 @@ export function Users() {
                     </label>
                   </div>
                 )}
-                <div className="sm:col-span-2">
+                <div className="md:col-span-2">
                   <label className="block text-xs font-medium text-gray-700 dark:text-gray-200">Initial password</label>
                   <input
                     type="password"
@@ -396,7 +454,7 @@ export function Users() {
                     className="mt-0.5 w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 py-1.5 text-sm"
                   />
                 </div>
-                <div className="flex items-center gap-2 sm:col-span-2">
+                <div className="flex items-center gap-2 md:col-span-2">
                   <input
                     id="must_reset"
                     type="checkbox"
@@ -411,7 +469,7 @@ export function Users() {
                   </label>
                 </div>
               </div>
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="dialog-actions flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
@@ -429,7 +487,7 @@ export function Users() {
               </div>
             </form>
           </div>
-        </div>
+        </RecordDialog>
       )}
     </>
   );

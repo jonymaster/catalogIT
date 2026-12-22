@@ -133,7 +133,7 @@ function LeftColumn({
   return (
     <section className="rounded-xl border border-border bg-surface p-6 shadow-sm">
       <h2 className="mb-4 text-base font-semibold text-fg">General</h2>
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
         <Row label="Status">
           {editing ? (
             <select
@@ -158,7 +158,7 @@ function LeftColumn({
           )}
         </Row>
 
-        <div className="sm:col-span-2">
+        <div className="md:col-span-2">
           <Row label="Description">
             {editing ? (
               <textarea
@@ -258,7 +258,7 @@ function LeftColumn({
           )}
         </Row>
 
-        <div className="sm:col-span-2">
+        <div className="md:col-span-2">
           <Row
             label="Point of contact"
             error={editing ? errors.point_of_contact : undefined}

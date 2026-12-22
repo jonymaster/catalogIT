@@ -168,7 +168,7 @@ export function CostRecordForm({ serviceId, initial }: Props) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div>
           <label className={labelCls}>Fiscal Year *</label>
           <input
@@ -263,7 +263,7 @@ export function CostRecordForm({ serviceId, initial }: Props) {
         />
       </div>
 
-      <div className="flex gap-3">
+      <div className="form-actions flex gap-3">
         <Button type="submit" disabled={saving}>
           {saving
             ? "Saving..."

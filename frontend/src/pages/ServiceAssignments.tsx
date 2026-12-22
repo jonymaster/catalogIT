@@ -1,3 +1,4 @@
+import { RecordDialog } from "../components/RecordDialog";
 import axios from "axios";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -275,7 +276,7 @@ export function ServiceAssignments() {
                 setManageOpen(true);
               }}
               disabled={saving}
-              className="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+              className="max-md:min-h-11 rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
             >
               Manage user assignment
             </button>
@@ -314,11 +315,11 @@ export function ServiceAssignments() {
       {manageOpen &&
         typeof document !== "undefined" &&
         createPortal(
-          <div
+          <RecordDialog
             className="fixed inset-0 z-[1000] grid place-items-center overflow-y-auto p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="manage-assignments-title"
+            titleId="manage-assignments-title"
+            busy={saving}
+            onDismiss={() => setManageOpen(false)}
           >
             <button
               type="button"
@@ -326,7 +327,7 @@ export function ServiceAssignments() {
               aria-label="Close"
               onClick={() => !saving && setManageOpen(false)}
             />
-            <div className="relative z-10 flex h-[min(90vh,900px)] w-full max-w-5xl flex-col self-center rounded-xl border border-gray-200 bg-white shadow-xl dark:border-gray-800 dark:bg-gray-900">
+            <div className="relative z-10 flex h-full md:h-[min(90vh,900px)] w-full max-w-5xl flex-col self-center rounded-xl border border-gray-200 bg-white shadow-xl dark:border-gray-800 dark:bg-gray-900">
               <div className="border-b border-gray-200 dark:border-gray-700 px-4 py-3">
                 <h2
                   id="manage-assignments-title"
@@ -340,7 +341,7 @@ export function ServiceAssignments() {
                 </p>
               </div>
 
-              <div className="min-h-0 flex-1 overflow-auto px-4 py-3">
+              <div className="min-h-0 flex-1 overflow-auto max-md:min-h-32 px-4 py-3">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <input
                     type="search"
@@ -380,7 +381,7 @@ export function ServiceAssignments() {
                     No users in the directory.
                   </p>
                 ) : directoryPage ? (
-                  <table className="w-full border-collapse text-left text-sm">
+                  <table className="assignment-table w-full border-collapse text-left text-sm">
                     <thead>
                       <tr className="border-b border-gray-200 dark:border-gray-700">
                         <th className="w-10 py-2 pr-2">
@@ -485,7 +486,7 @@ export function ServiceAssignments() {
                 </Button>
               </div>
             </div>
-          </div>,
+          </RecordDialog>,
           document.body,
         )}
     </div>

@@ -398,8 +398,8 @@ export function ServiceForm({ initial, duplicate = false }: Props) {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <section className="rounded-xl border border-border bg-surface p-6 shadow-sm lg:col-span-2">
           <h2 className="mb-4 text-base font-semibold text-fg">General</h2>
-          <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
-            <div className="sm:col-span-2">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
+            <div className="md:col-span-2">
               <label className="text-xs font-medium uppercase tracking-wider text-fg-3">
                 Description
               </label>
@@ -498,7 +498,7 @@ export function ServiceForm({ initial, duplicate = false }: Props) {
               </select>
             </div>
 
-            <div className="sm:col-span-2">
+            <div className="md:col-span-2">
               <label className="text-xs font-medium uppercase tracking-wider text-fg-3">
                 Point of contact
               </label>
@@ -547,7 +547,7 @@ export function ServiceForm({ initial, duplicate = false }: Props) {
               </select>
             </div>
 
-            <div className="sm:col-span-2">
+            <div className="md:col-span-2">
               <label className="text-xs font-medium uppercase tracking-wider text-fg-3">
                 Renewal
               </label>
@@ -560,7 +560,7 @@ export function ServiceForm({ initial, duplicate = false }: Props) {
               </div>
             </div>
 
-            <div className="sm:col-span-2">
+            <div className="md:col-span-2">
               <label className="text-xs font-medium uppercase tracking-wider text-fg-3">
                 Related Services
               </label>
@@ -695,8 +695,8 @@ export function ServiceForm({ initial, duplicate = false }: Props) {
           offsets, and add extra recipients. Global defaults live in Settings
           &rarr; Notifications.
         </p>
-        <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
-          <div className="flex items-center justify-between gap-3 sm:col-span-2">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
+          <div className="flex items-center justify-between gap-3 md:col-span-2">
             <div>
               <div className="text-xs font-medium uppercase tracking-wider text-fg-3">
                 Reminders enabled
@@ -713,7 +713,7 @@ export function ServiceForm({ initial, duplicate = false }: Props) {
             />
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="md:col-span-2">
             <label className="text-xs font-medium uppercase tracking-wider text-fg-3">
               Offsets override (days before renewal)
             </label>
@@ -736,7 +736,7 @@ export function ServiceForm({ initial, duplicate = false }: Props) {
             )}
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="md:col-span-2">
             <label className="text-xs font-medium uppercase tracking-wider text-fg-3">
               Extra recipients
             </label>
@@ -770,7 +770,7 @@ export function ServiceForm({ initial, duplicate = false }: Props) {
         />
       </section>
 
-      <div className="flex gap-3">
+      <div className="form-actions flex gap-3">
         <Button type="submit" disabled={saving}>
           {saving ? "Saving..." : isEdit ? "Update Service" : "Create Service"}
         </Button>

@@ -3,6 +3,7 @@ import { useAuth } from "../context/useAuth";
 import { useSidebar } from "../context/sidebar-context";
 import { BrandMark } from "./BrandMark";
 import {
+  XMarkIcon,
   HomeIcon,
   ServerStackIcon,
   ComputerDesktopIcon,
@@ -78,9 +79,10 @@ function SectionHeader({ label, collapsed }: { label: string; collapsed: boolean
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ onDismiss }: { onDismiss?: () => void }) {
   const { user, logout, canFinancialView, canHardwareView } = useAuth();
-  const { collapsed, toggle } = useSidebar();
+  const { collapsed: desktopCollapsed, toggle } = useSidebar();
+  const collapsed = !onDismiss && desktopCollapsed;
   const isAdmin = user?.role === "admin";
   const initial = user?.email?.charAt(0).toUpperCase() ?? "?";
 
@@ -122,25 +124,38 @@ export function Sidebar() {
 
   return (
     <aside
-      className="fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-border bg-surface"
-      style={{
+      className={onDismiss
+        ? "flex h-full flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] [&_a]:min-h-11 [&_button]:min-h-11"
+        : "fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-border bg-surface"}
+      style={onDismiss ? undefined : {
         width: collapsed ? "var(--sidebar-collapsed)" : "var(--sidebar-expanded)",
         transition: "width 220ms cubic-bezier(.2,.8,.2,1)",
       }}
     >
-      <button
-        type="button"
-        onClick={toggle}
-        title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        aria-expanded={!collapsed}
-        className="absolute right-0 top-1/2 z-50 flex h-9 w-9 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full border border-border bg-surface text-fg-3 shadow-sm transition-[color,background-color,box-shadow] duration-150 hover:bg-surface-2 hover:text-fg-2"
-      >
-        {collapsed ? (
-          <ChevronRightIcon className="h-4 w-4" />
-        ) : (
-          <ChevronLeftIcon className="h-4 w-4" />
-        )}
-      </button>
+      {onDismiss ? (
+        <button
+          type="button"
+          aria-label="Close navigation"
+          className="absolute right-2 top-[calc(0.75rem+env(safe-area-inset-top))] flex w-11 items-center justify-center rounded-md hover:bg-surface-2"
+          onClick={onDismiss}
+        >
+          <XMarkIcon />
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={toggle}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+          className="absolute right-0 top-1/2 z-50 flex h-9 w-9 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full border border-border bg-surface text-fg-3 shadow-sm transition-[color,background-color,box-shadow] duration-150 hover:bg-surface-2 hover:text-fg-2"
+        >
+          {collapsed ? (
+            <ChevronRightIcon className="h-4 w-4" />
+          ) : (
+            <ChevronLeftIcon className="h-4 w-4" />
+          )}
+        </button>
+      )}
       {/* Brand */}
       <div
         className="flex items-center border-b border-border"

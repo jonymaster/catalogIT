@@ -184,7 +184,7 @@ function InteractiveBarRow({
       onClick={onClick}
       disabled={!clickable}
       title={clickable ? `Drill into ${label}` : label}
-      className={`group grid w-full items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors ${
+      className={`group grid w-full grid-cols-[minmax(0,1fr)_auto_auto_auto] md:grid-cols-[180px_1fr_80px_44px_14px] items-center gap-3 max-md:gap-2 max-md:min-h-12 rounded-md px-2 py-1.5 text-left transition-colors ${
         clickable ? "cursor-pointer" : "cursor-default"
       } ${
         selected
@@ -193,17 +193,16 @@ function InteractiveBarRow({
           ? "hover:bg-accent-soft/60 hover:ring-1 hover:ring-accent/40"
           : ""
       }`}
-      style={{ gridTemplateColumns: "180px 1fr 80px 44px 14px" }}
     >
       <div
-        className={`truncate text-[13px] font-medium text-fg ${
+        className={`truncate max-md:whitespace-normal max-md:[overflow-wrap:anywhere] text-[13px] font-medium text-fg ${
           clickable ? "group-hover:text-accent group-hover:underline" : ""
         }`}
         title={label}
       >
         {label}
       </div>
-      <div className="h-2.5 overflow-hidden rounded bg-surface-2">
+      <div className="max-md:row-start-2 max-md:col-span-full h-2.5 overflow-hidden rounded bg-surface-2">
         <div
           className="h-full bg-accent"
           style={{
@@ -258,7 +257,7 @@ function StatCell({
     <div
       className={
         variant === "grid"
-          ? "flex min-h-0 w-full flex-1 flex-col justify-center px-5 py-5 sm:px-6 sm:py-6"
+          ? "flex min-h-0 w-full flex-1 flex-col justify-center px-3 py-3 sm:px-6 sm:py-6"
           : `min-w-0 flex-1 px-4 py-3 ${
               first ? "" : "border-l border-border"
             }`
@@ -285,7 +284,7 @@ function StatCell({
       </div>
       {(sub || delta != null) && (
         <div
-          className={`flex items-center gap-1.5 ${
+          className={`flex items-center max-md:flex-wrap gap-1.5 ${
             variant === "grid"
               ? "mt-1.5 text-[13px] leading-snug"
               : "mt-0.5 text-[11.5px]"
@@ -1206,9 +1205,21 @@ export function CostsReport() {
         </ul>
       </div>
 
-      <div className="print:hidden mt-6 space-y-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm p-4">
+      <div className="print:hidden max-md:[&_button]:min-h-10 mt-6 space-y-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm p-4">
         <div className="flex flex-wrap items-center gap-3 border-b border-gray-200 pb-4 dark:border-gray-700">
-          <span className="text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
+          <label className="w-full text-sm md:hidden">
+            View
+            <select
+              className="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2 text-base"
+              value={comparisonMode}
+              onChange={(event) => setComparisonMode(event.target.value as ComparisonMode)}
+            >
+              {COMPARISON_MODES.map((mode) => (
+                <option key={mode} value={mode}>{COMPARISON_MODE_LABEL[mode]}</option>
+              ))}
+            </select>
+          </label>
+          <span className="max-md:hidden text-xs font-medium uppercase text-gray-500 dark:text-gray-400">
             View
           </span>
           {COMPARISON_MODES.map((m) => (
@@ -1216,7 +1227,7 @@ export function CostsReport() {
               key={m}
               type="button"
               onClick={() => setComparisonMode(m)}
-              className={`rounded-md px-3 py-1 text-xs font-medium ${
+              className={`max-md:hidden rounded-md px-3 py-1 text-xs font-medium ${
                 comparisonMode === m
                   ? "bg-brand-600 text-white"
                   : "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300"
@@ -1262,7 +1273,7 @@ export function CostsReport() {
         >
           {hasData && (
             <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[10px] border border-border shadow-sm lg:h-full lg:min-h-[20rem]">
-              <div className="grid min-h-[17rem] flex-1 grid-cols-2 grid-rows-2 gap-px bg-border sm:min-h-[19rem] lg:min-h-0">
+              <div className="grid min-h-[17rem] flex-1 grid-cols-1 min-[380px]:grid-cols-2 min-[380px]:grid-rows-2 gap-px bg-border sm:min-h-[19rem] lg:min-h-0">
                 <div className="flex h-full min-h-0 min-w-0 flex-col bg-surface">
                   <StatCell
                     variant="grid"
@@ -1432,7 +1443,7 @@ export function CostsReport() {
             </div>
           )}
 
-          <div className="mt-2 print:hidden">
+          <div className="mt-2 print:hidden max-md:[&_button]:min-h-11">
             <span className="text-xs text-gray-500 dark:text-gray-400">
               Focus year for KPIs:{" "}
             </span>
@@ -1649,7 +1660,7 @@ export function CostsReport() {
                       >
                         ← Back to all
                       </button>
-                      <div className="mt-1 flex items-baseline gap-2">
+                      <div className="mt-1 flex max-md:flex-wrap max-md:[overflow-wrap:anywhere] items-baseline gap-2">
                         <div
                           className="text-[10.5px] font-semibold uppercase text-fg-3"
                           style={{ letterSpacing: "0.06em" }}
@@ -1686,7 +1697,7 @@ export function CostsReport() {
                       Close
                     </button>
                   </div>
-                  <div className="overflow-hidden rounded-md border border-border">
+                  <div className="overflow-x-auto rounded-md border border-border">
                     <table className="w-full text-[13px]">
                       <thead className="bg-surface-2">
                         <tr className="text-left text-fg-3">
@@ -1782,14 +1793,23 @@ export function CostsReport() {
                         Click a bar to drill into specific services
                       </div>
                     </div>
-                    <SegmentedControl
+                    <select
+                      aria-label="Break down spending by"
+                      className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-base md:hidden"
                       value={breakdownDim}
-                      onChange={(v) => {
-                        setBreakdownDim(v);
-                        setSelectedBucket(null);
-                      }}
-                      options={breakdownOptions}
-                    />
+                      onChange={(event) => setBreakdownDim(event.target.value as BreakdownDimension)}
+                    >
+                      {breakdownOptions.map(({ value, label }) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
+                    </select>
+                    <div className="hidden md:block">
+                      <SegmentedControl
+                        value={breakdownDim}
+                        onChange={setBreakdownDim}
+                        options={breakdownOptions}
+                      />
+                    </div>
                   </div>
                   {buckets.length === 0 ? (
                     <div className="py-8 text-center text-[13px] text-fg-3">
@@ -1865,6 +1885,9 @@ export function CostsReport() {
                 </span>
               )}
             </h2>
+            <p className="px-4 py-2 text-xs text-fg-3 md:hidden print:hidden">
+              Swipe across the table for more columns.
+            </p>
             <div className="costs-report-print-table-wrap max-h-[520px] overflow-auto print:max-h-none print:overflow-visible">
               <DataTable<LineItemRow>
                 columns={lineItemColumns}

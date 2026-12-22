@@ -30,14 +30,13 @@ export function CommandPaletteTrigger({
       className={
         prominent
           ? `flex w-full items-center gap-3 rounded-[10px] border border-border bg-surface px-4 py-3.5 text-left shadow-sm transition-colors hover:border-border-strong hover:bg-surface-2 ${className}`
-          : `flex items-center gap-2 rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-fg-3 transition-colors hover:border-border-strong hover:bg-surface-2 ${className}`
+          : `flex size-11 items-center justify-center gap-2 rounded-md md:h-auto md:w-auto md:min-w-[280px] md:border md:border-border md:bg-surface md:px-2.5 md:py-1.5 text-sm text-fg-3 transition-colors hover:border-border-strong hover:bg-surface-2 ${className}`
       }
-      style={!prominent ? { minWidth: 280 } : undefined}
     >
       <MagnifyingGlassIcon
         className={`shrink-0 text-fg-3 ${prominent ? "h-5 w-5" : "h-4 w-4"}`}
       />
-      <span className="min-w-0 flex-1">
+      <span className={prominent ? "min-w-0 flex-1" : "sr-only md:not-sr-only md:min-w-0 md:flex-1"}>
         {prominent ? (
           <>
             <span className="block text-[15px] font-semibold text-fg">
@@ -53,7 +52,7 @@ export function CommandPaletteTrigger({
           </span>
         )}
       </span>
-      <span className="flex shrink-0 items-center gap-1">
+      <span className="hidden shrink-0 items-center gap-1 md:flex">
         <span className="kbd">{mac ? "⌘" : "Ctrl"}</span>
         <span className="kbd">K</span>
       </span>

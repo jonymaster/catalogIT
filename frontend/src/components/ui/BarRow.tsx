@@ -34,15 +34,15 @@ export function BarRow({
   return (
     <div
       onClick={onClick}
-      className={`flex items-center gap-2 py-1 ${onClick ? "cursor-pointer rounded-md px-1 -mx-1 hover:bg-surface-2" : ""}`}
+      className={`flex max-md:flex-wrap items-center gap-2 py-1 ${onClick ? "cursor-pointer rounded-md px-1 -mx-1 hover:bg-surface-2" : ""}`}
     >
       <div
-        className="text-fg-2 truncate"
+        className="text-fg-2 truncate max-md:flex-1 max-md:whitespace-normal max-md:[overflow-wrap:anywhere]"
         style={{ width: labelWidth, fontSize: 12.5 }}
       >
         {label}
       </div>
-      <div className="flex-1 h-2 rounded bg-surface-2 overflow-hidden">
+      <div className="flex-1 max-md:order-last max-md:basis-full h-2 rounded bg-surface-2 overflow-hidden">
         <div
           className="h-full"
           style={{

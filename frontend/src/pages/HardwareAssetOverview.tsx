@@ -252,7 +252,7 @@ export function HardwareAssetOverview() {
                 for (const key of Object.keys(patch) as (keyof HardwareAssetDraft)[]) {
                   setDraftField(key, patch[key]!);
                 }
-              }} /> : <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              }} /> : <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <Row label="Hardware type">{hardwareTypeLabel(hardware.hardware_type)}</Row>
                 {hardware.hardware_type === "accessory" && <Row label="Quantity">{hardware.quantity}</Row>}
                 {!isSimpleHardware(hardware.hardware_type) && <Row label="OS version">{hardware.os_version || "—"}</Row>}
@@ -263,7 +263,7 @@ export function HardwareAssetOverview() {
                 </>}
               </div>}
               {(["quantity", "imei", "imei2"] as const).map((key) => errors[key] && <p key={key} className="text-sm text-danger">{errors[key]}</p>)}
-              <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-3">
                 {!isSimpleHardware(draft.hardware_type) && <Row label="Operating system">
                   {activeEdit ? (
                     <div className="flex items-center gap-2">
@@ -350,7 +350,7 @@ export function HardwareAssetOverview() {
                 </Row>
               </div>
 
-              {!isSimpleHardware(draft.hardware_type) && <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-3">
+              {!isSimpleHardware(draft.hardware_type) && <div className="grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-3">
                 <Row label="CPU">
                   {activeEdit ? (
                     <input
@@ -394,7 +394,7 @@ export function HardwareAssetOverview() {
                     Loading purchase &amp; cost…
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-3">
                     <Row label="Purchase year" error={errors.purchase_year}>
                       {activeEdit ? (
                         <input

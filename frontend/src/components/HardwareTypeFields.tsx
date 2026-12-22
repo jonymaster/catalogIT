@@ -9,7 +9,7 @@ export function HardwareTypeFields({ value, onChange, disabled = false }: {
   disabled?: boolean;
 }) {
   const inputClass = "mt-1 block w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-fg disabled:opacity-70";
-  return <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  return <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
     <label className="text-sm text-fg-2">Hardware type
       <select aria-label="Hardware type" className={inputClass} value={value.hardware_type} disabled={disabled}
         onChange={(event) => onChange(hardwareTypeChange(event.target.value as HardwareType, value.operating_system))}>

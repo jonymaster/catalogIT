@@ -9,7 +9,7 @@ export function HardwareAssetCreate() {
     location.state as { duplicateFrom?: HardwareAsset } | null
   )?.duplicateFrom;
   return (
-    <PageTransition>
+    <PageTransition className="record-page">
     <div className="space-y-6">
       <div>
         <Link
@@ -27,7 +27,7 @@ export function HardwareAssetCreate() {
           </p>
         )}
       </div>
-      <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm p-6">
+      <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm p-6 record-form">
         <HardwareAssetForm
           key={duplicateFrom?.id ?? "new"}
           initial={duplicateFrom}

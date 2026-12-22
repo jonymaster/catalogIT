@@ -61,12 +61,12 @@ export function ServiceCosts() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-y-2">
         <h2 className="text-lg font-medium text-gray-900 dark:text-gray-100">Cost Records</h2>
         {canEdit && (
           <Link
             to={`/services/${service.id}/costs/new`}
-            className="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
+            className="max-md:inline-flex max-md:min-h-11 max-md:items-center rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
           >
             Add Cost Record
           </Link>
@@ -79,7 +79,7 @@ export function ServiceCosts() {
         </p>
       ) : (
         <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800">
-          <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+          <table className="record-table min-w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead className="bg-gray-50 dark:bg-gray-950">
               <tr>
                 <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
@@ -113,32 +113,32 @@ export function ServiceCosts() {
             <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
               {records.map((r) => (
                 <tr key={r.id} className={recordTypeRowClass(r.record_type)}>
-                  <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
+                  <td data-label="Fiscal year" className="whitespace-nowrap px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
                     {r.fiscal_year}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
+                  <td data-label="Purchase year" className="whitespace-nowrap px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
                     {r.purchase_year ?? "--"}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-sm">
+                  <td data-label="Type" className="whitespace-nowrap px-4 py-3 text-sm">
                     <span
                       className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${recordTypeBadgeClass(r.record_type)}`}
                     >
                       {TYPE_LABELS[r.record_type] ?? r.record_type}
                     </span>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right text-sm text-gray-900 dark:text-gray-100">
+                  <td data-label="Amount" className="whitespace-nowrap px-4 py-3 text-right text-sm text-gray-900 dark:text-gray-100">
                     ${Number(r.amount).toLocaleString(undefined, {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
                     })}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
+                  <td data-label="Payment method" className="whitespace-nowrap px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
                     {r.payment_method_name || "--"}
                   </td>
-                  <td className="max-w-xs truncate px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
+                  <td data-label="Notes" className="max-w-xs truncate px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
                     {r.notes || "--"}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
+                  <td data-label="Recorded by" className="whitespace-nowrap px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
                     {r.recorded_by_name || "--"}
                   </td>
                   {canEdit && (

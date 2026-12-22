@@ -61,7 +61,7 @@ export function RenewalConfigField({ value, onChange, error }: Props) {
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
         <div>
           <label className="text-xs font-medium uppercase tracking-wider text-fg-3">
             Frequency

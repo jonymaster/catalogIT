@@ -1,3 +1,5 @@
+import { useListLayout } from "../hooks/useListLayout";
+import { MobileListControls, MobileCards } from "../components/MobileList";
 import { HARDWARE_TYPES, hardwareTypeLabel } from "../hardware/hardwareTypes";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -296,6 +298,7 @@ function todayFilenameDate(): string {
 }
 
 export function Hardware() {
+  const layout = useListLayout();
   const persistedState = useMemo(() => loadListState(), []);
   const [hardware_assets, setHardwareAssets] = useState<HardwareAsset[]>([]);
   const [view, setView] = useState<"active" | "archived">(
@@ -309,10 +312,12 @@ export function Hardware() {
   const [sortState, setSortState] = useState<SortState>(
     persistedState?.sortState ?? { key: null, direction: null },
   );
-  const [visibleKeys, setVisibleKeys] = useColumnPrefs(
+  const desktopColumns = useColumnPrefs(
     "catalogit:hardware:columns:v2",
     ALL_COLUMN_KEYS,
   );
+  const mobileColumns = useColumnPrefs("catalogit:hardware:mobile-columns", ALL_COLUMN_KEYS);
+  const [visibleKeys, setVisibleKeys] = layout.mobile ? mobileColumns : desktopColumns;
   const { canEdit } = useAuth();
 
   useEffect(() => {
@@ -456,7 +461,7 @@ export function Hardware() {
         key: column.key,
         label: column.label,
         render: column.render,
-        header:
+        header: layout.mobile ? column.label :
           column.filterType === "select" ? (
             <ColumnHeaderMenu
               label={column.label}
@@ -510,15 +515,15 @@ export function Hardware() {
           ),
       };
     });
-  }, [filters, hardware_assets, sortState]);
+  }, [filters, hardware_assets, sortState, layout.mobile]);
 
   return (
     <PageTransition>
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex items-center justify-between max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-2 max-md:mb-5">
         <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Hardware</h1>
-        <div className="flex shrink-0 items-center gap-2">
-          <div className="rounded-md border border-gray-300 dark:border-gray-700 p-0.5 flex">
+        <div className="flex shrink-0 items-center gap-2 max-md:contents max-md:[&_button]:min-h-10 max-md:[&_a]:min-h-10">
+          <div className="rounded-md max-md:row-start-2 max-md:col-start-1 max-md:justify-self-start border border-gray-300 dark:border-gray-700 p-0.5 flex">
             <button
               type="button"
               onClick={() => setView("active")}
@@ -547,7 +552,7 @@ export function Hardware() {
               type="button"
               onClick={handleExportCsv}
               disabled={filtered.length === 0}
-              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 shadow-sm transition-all duration-150 hover:bg-gray-50 dark:hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="max-md:row-start-2 max-md:col-start-2 max-md:justify-self-end inline-flex items-center gap-2 rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 shadow-sm transition-all duration-150 hover:bg-gray-50 dark:hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ArrowDownTrayIcon className="h-4 w-4" />
               Export CSV
@@ -556,10 +561,11 @@ export function Hardware() {
           {canEdit && view === "active" && (
             <Link
               to="/hardware/new"
-              className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all duration-150 hover:bg-brand-700"
+              className="max-md:row-start-1 max-md:col-start-2 max-md:justify-self-end inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all duration-150 hover:bg-brand-700"
             >
               <PlusIcon className="h-4 w-4" />
-              New hardware asset
+              <span className="md:hidden">New asset</span>
+              <span className="max-md:hidden">New hardware asset</span>
             </Link>
           )}
         </div>
@@ -573,20 +579,27 @@ export function Hardware() {
       ) : (
         <>
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <div className="min-w-[220px] max-w-sm flex-1">
+            <div className="max-md:w-full md:min-w-[220px] md:max-w-sm md:flex-1">
               <SearchInput
                 value={search}
                 onChange={setSearch}
-                placeholder="Search name, serial, IMEI, assignee…"
+                inputClassName="max-md:min-h-11 max-md:text-base"
+                placeholder={layout.mobile ? "Search hardware…" : "Search name, serial, IMEI, assignee…"}
               />
             </div>
-            <select aria-label="Filter hardware type" className="rounded-md border border-border bg-surface px-3 py-2 text-sm text-fg"
+            {!layout.mobile && <select aria-label="Filter hardware type" className="rounded-md border border-border bg-surface px-3 py-2 text-sm text-fg"
               value={Array.isArray(filters.hardware_type) && filters.hardware_type.length === 1 ? filters.hardware_type[0] : Array.isArray(filters.hardware_type) && filters.hardware_type.length > 1 ? "__multiple" : ""}
               onChange={(event) => setFilters((current) => ({ ...current, hardware_type: event.target.value ? [event.target.value] : [] }))}>
               <option value="">All hardware types</option>
               {Array.isArray(filters.hardware_type) && filters.hardware_type.length > 1 && <option value="__multiple" disabled>Multiple types</option>}
               {HARDWARE_TYPES.map((type) => <option key={type.value} value={type.label}>{type.label}</option>)}
-            </select>
+            </select>}
+            {layout.mobile && (
+              <MobileListControls
+                {...layout} fields={columnDefinitions} rows={hardware_assets}
+                filters={filters} setFilters={setFilters} sort={sortState} setSort={setSortState}
+              />
+            )}
             <div className="flex-1" />
             {hasActiveFilters && (
               <button
@@ -610,19 +623,39 @@ export function Hardware() {
                 </>
               )}
             </p>
-            <ColumnSelector
+            {(!layout.mobile || layout.table) && <ColumnSelector
               columns={columns}
               visibleKeys={visibleKeys}
               onChange={setVisibleKeys}
-            />
+            />}
           </div>
-          <DataTable
-            columns={columns}
-            data={filtered}
-            visibleKeys={visibleKeys}
-            striped
-            primaryColumnKey="serial_number"
-          />
+          {layout.mobile && !layout.table ? (
+            <MobileCards rows={filtered} render={(asset) => (
+              <Link to={`/hardware/${asset.id}`} className="block h-full space-y-2 rounded-lg border border-border bg-surface p-4 shadow-sm">
+                <div className="flex items-center gap-2 font-semibold">
+                  <OsIcon operatingSystem={asset.operating_system} hardwareType={asset.hardware_type} />
+                  {asset.model_name || asset.serial_number || hardwareTypeLabel(asset.hardware_type)}
+                </div>
+                <p className="text-xs text-fg-3">
+                  {hardwareTypeLabel(asset.hardware_type)} · {asset.serial_number || `Qty ${asset.quantity}`}
+                </p>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-fg-2 [&>span]:whitespace-normal">
+                  {asset.hardware_status ? (
+                    <ColoredReferenceBadge label={asset.hardware_status.name} color={asset.hardware_status.color} />
+                  ) : <StatusBadge status={asset.status} />}
+                  {asset.assigned_to ? getAssigneeName(asset).trim() || asset.assigned_to.email : "Unassigned"}
+                </div>
+              </Link>
+            )} />
+          ) : (
+            <DataTable
+              columns={columns}
+              data={filtered}
+              visibleKeys={visibleKeys}
+              striped
+              primaryColumnKey="serial_number"
+            />
+          )}
         </>
       )}
     </div>

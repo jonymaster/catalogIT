@@ -2,11 +2,11 @@ import { useLocation } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { useCommandPalette } from "../context/command-palette-context";
 import client from "../api/client";
-import { SunIcon, MoonIcon, BellIcon } from "./Icons";
+import { Bars3Icon, SunIcon, MoonIcon, BellIcon } from "./Icons";
 import { CommandPalette } from "./CommandPalette";
 import { CommandPaletteTrigger } from "./CommandPaletteTrigger";
 
-export function TopBar() {
+export function TopBar({ onOpenMenu }: { onOpenMenu?: () => void }) {
   const { pathname } = useLocation();
   const { preferences, setPreferences } = useAuth();
   const { open, closePalette } = useCommandPalette();
@@ -38,7 +38,7 @@ export function TopBar() {
   return (
     <>
       <div
-        className="sticky top-0 z-50 flex items-center gap-2.5 border-b border-border px-5 py-2.5"
+        className="sticky top-0 z-50 flex items-center gap-2.5 border-b border-border px-2 pb-1 pt-[calc(0.25rem+env(safe-area-inset-top))] md:px-5 md:py-2.5"
         style={{
           background: "color-mix(in oklab, var(--bg) 82%, transparent)",
           backdropFilter: "blur(8px)",
@@ -46,13 +46,24 @@ export function TopBar() {
           minHeight: 52,
         }}
       >
+        {onOpenMenu && (
+          <button
+            type="button"
+            aria-label="Open navigation"
+            aria-haspopup="dialog"
+            onClick={onOpenMenu}
+            className="flex size-11 items-center justify-center rounded-md hover:bg-surface-2"
+          >
+            <Bars3Icon />
+          </button>
+        )}
         {showToolbarSearch && <CommandPaletteTrigger variant="toolbar" />}
         <div className="flex-1" />
         <button
           type="button"
           onClick={toggleTheme}
           title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-fg-2 hover:bg-surface-2"
+          className="inline-flex size-11 md:size-8 items-center justify-center rounded-md text-fg-2 hover:bg-surface-2"
         >
           {theme === "dark" ? (
             <SunIcon className="h-4 w-4" />
@@ -63,7 +74,7 @@ export function TopBar() {
         <button
           type="button"
           title="Notifications"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-fg-2 hover:bg-surface-2"
+          className="inline-flex size-11 md:size-8 items-center justify-center rounded-md text-fg-2 hover:bg-surface-2"
         >
           <BellIcon className="h-4 w-4" />
         </button>

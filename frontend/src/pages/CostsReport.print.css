@@ -132,3 +132,19 @@
     word-break: break-word;
   }
 }
+
+@media screen and (width < 48rem) {
+  .costs-report .print-chart-card {
+    min-height: 0;
+    padding: 1rem;
+  }
+
+  .costs-report .print-kpi-card .tabular-nums {
+    font-size: 1.375rem;
+    overflow-wrap: anywhere;
+  }
+
+  .costs-report .print-chart-card [role="tab"] {
+    min-height: 2.5rem;
+  }
+}

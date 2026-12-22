@@ -1,3 +1,5 @@
+import { MobileEditActions } from "../components/MobileEditActions";
+import { RecordTabs } from "../components/RecordTabs";
 import {
   useCallback,
   useEffect,
@@ -321,7 +323,7 @@ export function ServiceDetail() {
     "box-border border-0 bg-transparent px-0 py-0 outline-none transition-colors placeholder:text-fg-4 focus-visible:rounded-sm focus-visible:bg-surface focus-visible:shadow-[inset_0_0_0_1px_theme(colors.gray.400)] focus-visible:ring-2 focus-visible:ring-accent/30 dark:focus-visible:shadow-[inset_0_0_0_1px_theme(colors.gray.600)]";
 
   return (
-    <PageTransition>
+    <PageTransition className="record-page">
       <div className="space-y-6">
         <div className="flex items-center gap-1.5 text-xs text-fg-3">
           <Link to="/services" className="hlink">
@@ -393,7 +395,7 @@ export function ServiceDetail() {
               ))}
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="record-actions flex shrink-0 items-center gap-2">
             {canEdit && !editing && (
               <button
                 type="button"
@@ -460,7 +462,7 @@ export function ServiceDetail() {
         )}
 
         <div className="border-b border-border">
-          <nav className="-mb-px flex flex-wrap gap-1">
+          <RecordTabs active={activeExtra ?? location.pathname} className="flex-wrap gap-1">
             <TabLink
               to="."
               end
@@ -504,13 +506,21 @@ export function ServiceDetail() {
               active={activeExtra === "activity"}
               onClick={() => openExtraTab("activity")}
             />
-          </nav>
+          </RecordTabs>
         </div>
 
         {activeExtra === "activity" ? (
           <ActivityPanel serviceId={service.id} />
         ) : (
           <Outlet context={outletContext} />
+        )}
+        {canEdit && editing && isOverviewRoute && !activeExtra && (
+          <MobileEditActions
+            saving={saving}
+            error={saveError ?? (Object.keys(errors).length ? "Check the highlighted fields above." : null)}
+            onSave={handleSave}
+            onCancel={() => setEditing(false)}
+          />
         )}
       </div>
     </PageTransition>
@@ -531,6 +541,7 @@ function TabLink({ to, end, label, count, active, onClick }: TabLinkProps) {
     <NavLink
       to={to}
       end={end}
+      aria-current={active ? "page" : false}
       onClick={onClick}
       className={() =>
         `inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 pb-2.5 pt-1.5 text-sm font-medium transition-colors ${
@@ -561,6 +572,7 @@ function TabButton({ label, active, onClick }: TabButtonProps) {
     <button
       type="button"
       onClick={onClick}
+      aria-current={active ? "page" : undefined}
       className={`inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 pb-2.5 pt-1.5 text-sm font-medium transition-colors ${
         active
           ? "border-accent text-fg"
