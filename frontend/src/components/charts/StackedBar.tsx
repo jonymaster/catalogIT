@@ -1,3 +1,5 @@
+import { formatMoneyFull } from "../ui/money-format";
+import { MobileSpendBar } from "./MobileSpendBar";
 import {
   buildChartAxis,
   formatChartTickMoney,
@@ -107,9 +109,53 @@ export function StackedBar({
 
   return (
     <div className="w-full">
+      <div className="md:hidden print:hidden">
+        {normalizedGroups.map((group, i) => {
+          const year = yearForGroup(i);
+          const total = totals[i];
+          return (
+            <div key={group.key} className="border-b border-border pb-1 last:border-0">
+              <MobileSpendBar
+                label={group.label}
+                value={total}
+                fraction={axis.valueToHeightFraction(total)}
+                onSelect={year !== null && onYearClick
+                  ? () => onYearClick(year)
+                  : onGroupClick && (() => onGroupClick(group))}
+              >
+                {group.cats.map((cat) => (
+                  <span key={cat.id} style={{ background: cat.color, flexGrow: Math.max(0, cat.value) }} />
+                ))}
+              </MobileSpendBar>
+              <details>
+                <summary className="cursor-pointer py-2 text-xs font-medium text-accent">
+                  Categories · {group.label}
+                </summary>
+                {group.cats.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    disabled={!onSliceClick && !(onCategoryClick && year !== null)}
+                    aria-pressed={hasCategorySelection && year === selectedYear && cat.id === selectedCategoryId}
+                    className="flex min-h-11 w-full items-center gap-2 rounded-md px-1 text-left text-xs aria-pressed:bg-accent-soft"
+                    onClick={() => {
+                      if (onSliceClick) onSliceClick(group, cat);
+                      else if (year !== null) onCategoryClick?.(year, cat.id);
+                    }}
+                  >
+                    <span className="size-2 shrink-0 rounded-full" style={{ background: cat.color }} />
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{cat.name}</span>{" "}
+                    <span className="tnum">{formatMoneyFull(cat.value)}</span>
+                  </button>
+                ))}
+              </details>
+            </div>
+          );
+        })}
+      </div>
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="w-full"
+        className="hidden w-full md:block print:block"
         style={{ maxHeight: height }}
       >
         {TICK_FRACS.map((f) => {

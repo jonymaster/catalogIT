@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import client from "../api/client";
 import { PageTransition } from "../components/PageTransition";
 import { useAuth } from "../context/useAuth";
+import { useIsDesktop } from "../hooks/useIsDesktop";
 import { useDashboardCostData } from "../hooks/useDashboardCostData";
 import type {
   Service,
@@ -19,8 +20,8 @@ import {
 import { DashboardSkeleton } from "../components/Skeleton";
 import { BarRow } from "../components/ui/BarRow";
 import { Avatar } from "../components/ui/Avatar";
-import { formatMoneyCompact } from "../components/ui/money-format";
-import { PlusIcon, XMarkIcon } from "../components/Icons";
+import { formatMoneyCompact, formatMoneyFull } from "../components/ui/money-format";
+import { ChevronDownIcon, PlusIcon, XMarkIcon } from "../components/Icons";
 import { CommandPaletteTrigger } from "../components/CommandPaletteTrigger";
 import {
   totalByYear,
@@ -30,6 +31,7 @@ import {
 } from "../utils/dashboardCostAggregates";
 
 const WIDGET_STORAGE_KEY = "catalogit:dashboard:widgets";
+const MOBILE_WIDGET_STORAGE_KEY = WIDGET_STORAGE_KEY + ":mobile";
 
 type WidgetId =
   | "kpis"
@@ -223,7 +225,7 @@ function Kpi({
       }`}
     >
       <div
-        className="mb-1 text-[11px] font-semibold uppercase text-fg-3"
+        className="mb-1 text-[11px] font-semibold uppercase text-fg-3 max-md:[overflow-wrap:anywhere]"
         style={{ letterSpacing: "0.06em" }}
       >
         {label}
@@ -240,7 +242,7 @@ function Kpi({
         {value}
       </div>
       {(delta != null || sub) && (
-        <div className="mt-0.5 flex items-center gap-1.5 text-[11.5px]">
+        <div className="mt-0.5 flex max-md:flex-wrap items-center gap-1.5 text-[11.5px]">
           {delta != null && (
             <span className="font-medium" style={{ color: deltaLineColor }}>
               {delta > 0 ? "▲" : delta < 0 ? "▼" : "·"} {Math.abs(delta).toFixed(1)}%
@@ -252,6 +254,11 @@ function Kpi({
     </div>
   );
 }
+
+const counterGrid =
+  "grid grid-cols-1 min-[352px]:grid-cols-2 md:flex md:flex-wrap " +
+  "max-md:gap-px max-md:bg-border max-md:[&>*]:border-0 max-md:[&>*]:bg-surface " +
+  "max-md:[&>*]:px-3 max-md:[&>*:last-child:nth-child(odd)]:col-span-full";
 
 function KpiStrip({ ctx }: { ctx: WidgetCtx }) {
   const navigate = useNavigate();
@@ -271,7 +278,7 @@ function KpiStrip({ ctx }: { ctx: WidgetCtx }) {
     ssoCount,
   } = ctx;
   return (
-    <div className="flex flex-wrap">
+    <div className={counterGrid}>
       <Kpi
         first
         label="Active services"
@@ -288,7 +295,7 @@ function KpiStrip({ ctx }: { ctx: WidgetCtx }) {
       <Kpi
         label="Hardware units deployed"
         value={hardware_assetsInUse}
-        sub={`of ${hardware_assets.reduce((sum, asset) => sum + asset.quantity, 0)} units}`}
+        sub={`of ${hardware_assets.reduce((sum, asset) => sum + asset.quantity, 0)} units`}
         onClick={() => navigate("/hardware")}
       />
       {canFinancialView && hasCostData && (
@@ -333,7 +340,7 @@ function ServiceCounterCard({
       }`}
     >
       <div
-        className="mb-1 text-[11px] font-semibold uppercase text-fg-3"
+        className="mb-1 text-[11px] font-semibold uppercase text-fg-3 max-md:[overflow-wrap:anywhere]"
         style={{ letterSpacing: "0.06em" }}
       >
         {label}
@@ -403,7 +410,7 @@ function ServiceCountersWidget({ services }: { services: Service[] }) {
   );
 
   return (
-    <div className="flex flex-wrap">
+    <div className={counterGrid}>
       <ServiceCounterCard
         first
         label="No owner assigned"
@@ -462,10 +469,11 @@ function SpendTrendChart({
   scale: ChartYScaleMode;
   showAxisHint?: boolean;
 }) {
-  const w = 640;
+  const desktop = useIsDesktop();
+  const w = desktop ? 640 : 320;
   const h = 180;
   const padL = 52;
-  const padR = 10;
+  const padR = desktop ? 10 : 20;
   const padT = 10;
   const padB = 26;
   const iw = w - padL - padR;
@@ -530,7 +538,7 @@ function SpendTrendChart({
           strokeWidth={1.75}
           strokeLinejoin="round"
         />
-        {pts.map((p) => (
+        {pts.map((p, i) => (
           <g
             key={p.year}
             style={{ cursor: "pointer" }}
@@ -542,20 +550,38 @@ function SpendTrendChart({
               r={p.year === activeYear ? 4 : 2.5}
               fill="var(--accent)"
             />
-            <text
-              x={p.x}
-              y={h - 8}
-              fontSize={10.5}
-              textAnchor="middle"
-              fill={p.year === activeYear ? "var(--fg)" : "var(--fg-3)"}
-              fontFamily="'IBM Plex Mono', ui-monospace, monospace"
-              fontWeight={p.year === activeYear ? 600 : 400}
-            >
-              {p.year}
-            </text>
+            {(desktop || pts.length <= 5 || i === 0 || i === pts.length - 1) && (
+              <text
+                x={p.x}
+                y={h - 8}
+                fontSize={10.5}
+                textAnchor="middle"
+                fill={p.year === activeYear ? "var(--fg)" : "var(--fg-3)"}
+                fontFamily="'IBM Plex Mono', ui-monospace, monospace"
+                fontWeight={p.year === activeYear ? 600 : 400}
+              >
+                {p.year}
+              </text>
+            )}
           </g>
         ))}
       </svg>
+      {!desktop && (
+        <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-1">
+          {pts.map((point) => (
+            <button
+              key={point.year}
+              type="button"
+              aria-pressed={point.year === activeYear}
+              onClick={() => onSelectYear(point.year)}
+              className="tnum min-h-12 [overflow-wrap:anywhere] rounded-md bg-surface-2 p-1 text-xs aria-pressed:bg-accent-soft aria-pressed:text-accent"
+            >
+              FY {point.year}
+              <span className="block font-semibold">{formatMoneyFull(point.value)}</span>
+            </button>
+          ))}
+        </div>
+      )}
       {showAxisHint && axis.axisHint ? (
         <div className="mt-1 text-center text-[11px] text-gray-500 dark:text-gray-400">
           {axis.axisHint}
@@ -586,7 +612,7 @@ function SpendChartScaleToggle({
             key={o.id}
             type="button"
             onClick={() => onChange(o.id)}
-            className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
+            className={`rounded max-md:min-h-10 max-md:min-w-11 px-2 py-0.5 text-[11px] font-medium transition-colors ${
               value === o.id
                 ? "bg-accent text-white shadow-sm"
                 : "text-fg-3 hover:text-fg-2"
@@ -1003,7 +1029,7 @@ function SsoCoverage({ services }: { services: Service[] }) {
     { label: "SCIM", pct: scimPct, have: scim, tone: "purple" },
   ];
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-4">
       {rows.map((r) => (
         <div key={r.label} className="py-1">
           <div className="mb-1.5 flex items-baseline justify-between">
@@ -1156,7 +1182,7 @@ function ActivityFeed() {
                 SY
               </span>
             )}
-            <div className="min-w-0 flex-1 leading-snug">
+            <div className="min-w-0 flex-1 leading-snug max-md:[overflow-wrap:anywhere]">
               <div className="text-fg">
                 <strong className="font-medium">{actorName}</strong>{" "}
                 <span className="text-fg-3">{humanizeEvent(r)}</span>
@@ -1271,6 +1297,7 @@ function WidgetShell({
   def,
   editMode,
   onRemove,
+  mobileMoves,
   dragging,
   dropTarget,
   onDragStart,
@@ -1285,6 +1312,7 @@ function WidgetShell({
   def: WidgetDef;
   editMode: boolean;
   onRemove: () => void;
+  mobileMoves?: { up?: () => void; down?: () => void };
   dragging: boolean;
   dropTarget: boolean;
   onDragStart: (e: React.DragEvent) => void;
@@ -1299,7 +1327,7 @@ function WidgetShell({
   return (
     <div
       data-widget-id={def.id}
-      draggable={editMode && def.id !== "kpis"}
+      draggable={editMode && !mobileMoves}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       onDragEnter={onDragEnter}
@@ -1314,12 +1342,12 @@ function WidgetShell({
           : ""
       }`}
       style={{
-        gridColumn: `span ${def.span} / span ${def.span}`,
-        cursor: editMode && def.id !== "kpis" ? "grab" : undefined,
+        gridColumn: mobileMoves ? "1 / -1" : `span ${def.span} / span ${def.span}`,
+        cursor: editMode && !mobileMoves ? "grab" : undefined,
       }}
     >
-      <div className="mb-3 flex items-center gap-2">
-        {editMode && def.id !== "kpis" && (
+      <div className="mb-3 flex items-center gap-2 max-md:flex-wrap">
+        {editMode && !mobileMoves && (
           <span
             className="text-fg-4 select-none"
             style={{ fontSize: 14, lineHeight: 1, cursor: "grab" }}
@@ -1329,19 +1357,31 @@ function WidgetShell({
           </span>
         )}
         <div
-          className="flex-1 text-[11.5px] font-semibold uppercase text-fg-3"
+          className="flex-1 max-md:basis-full text-[11.5px] font-semibold uppercase text-fg-3"
           style={{ letterSpacing: "0.06em" }}
         >
           {def.title}
         </div>
         {!editMode && right}
-        {editMode && def.id !== "kpis" && (
+        {editMode && mobileMoves && (["up", "down"] as const).map((direction) => (
+          <button
+            key={direction}
+            type="button"
+            aria-label={`Move ${def.title} ${direction}`}
+            disabled={!mobileMoves[direction]}
+            onClick={mobileMoves[direction]}
+            className="flex size-11 items-center justify-center rounded-md bg-surface-2 disabled:opacity-30"
+          >
+            <ChevronDownIcon className={direction === "up" ? "size-5 rotate-180" : "size-5"} />
+          </button>
+        ))}
+        {editMode && (
           <button
             type="button"
             onClick={onRemove}
             title="Remove widget"
             aria-label={`Remove ${def.title}`}
-            className="inline-flex h-6 w-6 items-center justify-center rounded text-fg-3 hover:bg-surface-2 hover:text-fg"
+            className="inline-flex h-6 w-6 max-md:ml-auto max-md:size-11 items-center justify-center rounded text-fg-3 hover:bg-surface-2 hover:text-fg"
           >
             <XMarkIcon className="h-3.5 w-3.5" />
           </button>
@@ -1386,7 +1426,7 @@ function AddWidgetMenu({
       </button>
       {open && (
         <div
-          className="absolute right-0 z-20 mt-1 w-56 overflow-hidden rounded-md border border-border bg-surface shadow-lg animate-fade-in"
+          className="absolute left-0 md:left-auto md:right-0 z-20 mt-1 w-56 max-md:max-h-[55dvh] max-md:overflow-y-auto md:overflow-hidden rounded-md border border-border bg-surface shadow-lg animate-fade-in"
         >
           {available.map((w) => (
             <button
@@ -1420,10 +1460,11 @@ export function Dashboard() {
     "linearFocused",
   );
   const [editMode, setEditMode] = useState(false);
-  const [widgetIds, setWidgetIds] = useLocalStorage<WidgetId[]>(
-    WIDGET_STORAGE_KEY,
-    DEFAULT_WIDGETS,
-  );
+  const desktop = useIsDesktop();
+  // Start with the saved desktop order, then persist edits independently.
+  const desktopLayout = useLocalStorage<WidgetId[]>(WIDGET_STORAGE_KEY, DEFAULT_WIDGETS);
+  const mobileLayout = useLocalStorage<WidgetId[]>(MOBILE_WIDGET_STORAGE_KEY, desktopLayout[0]);
+  const [widgetIds, setWidgetIds] = desktop ? desktopLayout : mobileLayout;
   const [draggingId, setDraggingId] = useState<WidgetId | null>(null);
   const [dragOverId, setDragOverId] = useState<WidgetId | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
@@ -1609,13 +1650,16 @@ export function Dashboard() {
   );
 
   const resetWidgets = useCallback(() => {
-    try {
-      localStorage.removeItem(WIDGET_STORAGE_KEY);
-    } catch {
-      // ignore
-    }
     setWidgetIds(DEFAULT_WIDGETS);
   }, [setWidgetIds]);
+
+  // Swap adjacent visible widgets without moving hidden or permission-gated entries.
+  function swapWidgets(id: WidgetId, neighbor: WidgetId) {
+    setWidgetIds((prev) => prev.map((item) =>
+      item === id ? neighbor : item === neighbor ? id : item,
+    ));
+    requestAnimationFrame(() => getWidgetEl(id)?.scrollIntoView({ block: "nearest" }));
+  }
 
   const moveWidget = useCallback(
     (fromId: WidgetId, toId: WidgetId) => {
@@ -1775,7 +1819,7 @@ export function Dashboard() {
     <PageTransition>
       <div className="mx-auto max-w-[1280px]">
         <div className="mb-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-4 max-md:[overflow-wrap:anywhere]">
             <div>
               <div className="mb-1 flex items-center gap-2 text-[12px] text-fg-3">
                 {todayLabel}
@@ -1793,7 +1837,7 @@ export function Dashboard() {
                 hardware units in stock
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 max-md:flex-wrap max-md:[&_button]:min-h-11">
               {editMode && (
                 <>
                   <AddWidgetMenu available={available} onAdd={addWidget} />
@@ -1851,8 +1895,8 @@ export function Dashboard() {
             </button>
           </div>
         ) : (
-          <div ref={gridRef} className="grid grid-cols-12 gap-4">
-            {visibleDefs.map((def) => {
+          <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-12 gap-4">
+            {visibleDefs.map((def, index) => {
               const dragging = draggingId === def.id;
               const dropTarget =
                 editMode &&
@@ -1863,8 +1907,8 @@ export function Dashboard() {
                 <div
                   key={def.id}
                   data-widget-id={def.id}
-                  className="rounded-[10px] border border-border bg-surface shadow-sm animate-fade-in"
-                  style={{ gridColumn: `span ${def.span} / span ${def.span}` }}
+                  className="max-md:overflow-hidden rounded-[10px] border border-border bg-surface shadow-sm animate-fade-in"
+                  style={{ gridColumn: "1 / -1" }}
                 >
                   {def.render(ctx)}
                 </div>
@@ -1874,6 +1918,10 @@ export function Dashboard() {
                   def={def}
                   editMode={editMode}
                   onRemove={() => removeWidget(def.id)}
+                  mobileMoves={desktop ? undefined : {
+                    up: index > 1 ? () => swapWidgets(def.id, visibleDefs[index - 1].id) : undefined,
+                    down: index < visibleDefs.length - 1 ? () => swapWidgets(def.id, visibleDefs[index + 1].id) : undefined,
+                  }}
                   dragging={dragging}
                   dropTarget={dropTarget}
                   onDragStart={(e) => {

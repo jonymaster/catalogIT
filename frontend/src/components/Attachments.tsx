@@ -148,11 +148,11 @@ export function Attachments({ entityType, entityId }: AttachmentsProps) {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap gap-y-2 items-center justify-between">
         <h2 className="text-lg font-medium text-gray-900 dark:text-gray-100">Attachments</h2>
         {canEdit && (
           <label
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-200 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800 ${uploading ? "pointer-events-none opacity-50" : ""}`}
+            className={`inline-flex max-md:min-h-11 cursor-pointer items-center gap-1.5 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-200 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800 ${uploading ? "pointer-events-none opacity-50" : ""}`}
           >
             <svg
               className="h-4 w-4"
@@ -200,7 +200,7 @@ export function Attachments({ entityType, entityId }: AttachmentsProps) {
                   <button
                     type="button"
                     onClick={() => handleDownload(att)}
-                    className="truncate text-sm font-medium text-blue-600 hover:text-blue-800 dark:text-blue-200 hover:underline"
+                    className="max-md:max-w-full max-md:text-left max-md:whitespace-normal truncate text-sm font-medium text-blue-600 hover:text-blue-800 dark:text-blue-200 hover:underline"
                     title={att.original_filename}
                   >
                     {att.original_filename}
@@ -216,7 +216,7 @@ export function Attachments({ entityType, entityId }: AttachmentsProps) {
                   <button
                     type="button"
                     onClick={() => void handleDelete(att.id)}
-                    className="flex-shrink-0 text-gray-400 hover:text-red-600"
+                    className="max-md:grid max-md:size-11 max-md:place-items-center flex-shrink-0 text-gray-400 hover:text-red-600"
                     title="Delete attachment"
                   >
                     <svg

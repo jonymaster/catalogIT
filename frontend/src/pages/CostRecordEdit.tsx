@@ -24,7 +24,7 @@ export function CostRecordEdit() {
     return <p className="text-sm text-red-600">Cost record not found.</p>;
 
   return (
-    <PageTransition>
+    <PageTransition className="record-page">
     <div className="space-y-6">
       <div>
         <Link
@@ -37,7 +37,7 @@ export function CostRecordEdit() {
           Edit Cost Record
         </h1>
       </div>
-      <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm p-6">
+      <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm p-6 record-form">
         <CostRecordForm serviceId={id} initial={record} />
       </div>
     </div>

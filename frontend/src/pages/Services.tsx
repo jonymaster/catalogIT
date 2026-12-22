@@ -1,3 +1,5 @@
+import { useListLayout } from "../hooks/useListLayout";
+import { MobileListControls } from "../components/MobileList";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import client from "../api/client";
@@ -500,12 +502,13 @@ function ServiceGalleryCard({
   showDescriptionTooltip,
   hideDescriptionTooltip,
 }: GalleryCardProps) {
+  const { canFinancialView } = useAuth();
   const renewalIso = service.renewal_date;
   const renewalLabel = formatDateOnly(renewalIso, preferences);
   return (
     <Link
       to={`/services/${service.id}`}
-      className="interactive-record flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 text-left shadow-sm transition-all hover:border-border-strong hover:shadow-md"
+      className="interactive-record max-md:min-w-0 max-md:[overflow-wrap:anywhere] flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 text-left shadow-sm transition-all hover:border-border-strong hover:shadow-md"
     >
       <div className="flex items-start gap-3">
         <span
@@ -523,7 +526,7 @@ function ServiceGalleryCard({
           <Monogram name={service.name} seed={service.id} size={36} />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="record-primary-label truncate text-[14px] font-semibold text-fg">
+          <div className="record-primary-label max-md:whitespace-normal truncate text-[14px] font-semibold text-fg">
             {service.name}
           </div>
           <div className="truncate text-[12px] text-fg-3">
@@ -532,7 +535,10 @@ function ServiceGalleryCard({
           </div>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-1.5">
+      {service.owners.length > 0 && (
+        <p className="text-xs text-fg-3 md:hidden">Owner · {service.owners.map(getOwnerDisplayName).join(", ")}</p>
+      )}
+      <div className="flex flex-wrap items-center gap-1.5 max-md:[&>span]:max-w-full max-md:[&>span]:whitespace-normal">
         {service.service_status ? (
           <ColoredReferenceBadge
             label={service.service_status.name}
@@ -563,7 +569,7 @@ function ServiceGalleryCard({
           </span>
         )}
       </div>
-      <div className="mt-auto flex items-center justify-between border-t border-border pt-2.5 text-[12px] text-fg-3">
+      <div className="mt-auto flex max-md:flex-wrap max-md:gap-2 items-center justify-between border-t border-border pt-2.5 text-[12px] text-fg-3">
         <span className="inline-flex items-center gap-1.5">
           {renewalIso ? (
             <>
@@ -574,13 +580,14 @@ function ServiceGalleryCard({
             <span className="text-fg-4">No renewal</span>
           )}
         </span>
-        <Money value={service.yearly_cost} className="text-fg-2 font-medium" />
+        {canFinancialView && <Money value={service.yearly_cost} className="text-fg-2 font-medium" />}
       </div>
     </Link>
   );
 }
 
 export function Services() {
+  const layout = useListLayout();
   const persistedState = useMemo(() => loadListState(), []);
   const pageRef = useRef<HTMLDivElement | null>(null);
   const [services, setServices] = useState<Service[]>([]);
@@ -588,7 +595,8 @@ export function Services() {
     persistedState?.view ?? "active",
   );
   const [loadedView, setLoadedView] = useState<"active" | "archived" | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>(() => loadViewPref());
+  const [desktopView, setDesktopView] = useState<ViewMode>(() => loadViewPref());
+  const viewMode = layout.mobile ? (layout.table ? "table" : "gallery") : desktopView;
   const [search, setSearch] = useState(persistedState?.search ?? "");
   const [filters, setFilters] = useState<ServiceFilters>(
     persistedState?.filters ?? createDefaultFilters(),
@@ -598,10 +606,12 @@ export function Services() {
   );
   const [hoveredDescription, setHoveredDescription] =
     useState<HoveredDescriptionState | null>(null);
-  const [visibleKeys, setVisibleKeys] = useColumnPrefs(
+  const desktopColumns = useColumnPrefs(
     "catalogit:services:columns",
     ALL_COLUMN_KEYS,
   );
+  const mobileColumns = useColumnPrefs("catalogit:services:mobile-columns", ALL_COLUMN_KEYS);
+  const [visibleKeys, setVisibleKeys] = layout.mobile ? mobileColumns : desktopColumns;
   const { canEdit, canFinancialView, preferences } = useAuth();
   const { showToast } = useToast();
   const { records, fiscalYears } = useDashboardCostData();
@@ -622,11 +632,11 @@ export function Services() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(VIEW_STORAGE_KEY, viewMode);
+      localStorage.setItem(VIEW_STORAGE_KEY, desktopView);
     } catch {
       /* ignore */
     }
-  }, [viewMode]);
+  }, [desktopView]);
 
   useEffect(() => {
     try {
@@ -881,7 +891,7 @@ export function Services() {
                     <span className="text-fg-4">—</span>
                   )
               : column.render,
-        header:
+        header: layout.mobile ? column.label :
           column.filterType === "select" ? (
             <ColumnHeaderMenu
               label={column.label}
@@ -935,20 +945,20 @@ export function Services() {
           ),
       };
     });
-  }, [filters, hideDescriptionTooltip, preferences, services, showDescriptionTooltip, sortState, effectiveColumnDefinitions]);
+  }, [filters, hideDescriptionTooltip, preferences, services, showDescriptionTooltip, sortState, effectiveColumnDefinitions, layout.mobile]);
 
   return (
     <PageTransition>
       <div ref={pageRef} className="relative">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div>
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3 max-md:grid max-md:grid-cols-[1fr_auto] max-md:items-center max-md:gap-2">
+          <div className="max-md:contents">
             <h1
               className="text-fg"
               style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em", margin: 0 }}
             >
               Services
             </h1>
-            <div className="mt-1 text-[13px] text-fg-3">
+            <div className="mt-1 text-[13px] text-fg-3 max-md:col-span-2 max-md:mt-0">
               {loading ? (
                 "Loading…"
               ) : (
@@ -958,25 +968,29 @@ export function Services() {
                   </span>
                   <span className="mx-1.5">·</span>
                   <span>{headerCounts.activeCount} active</span>
-                  <span className="mx-1.5">·</span>
-                  <span className="tnum">
-                    {formatMoneyFull(headerCounts.annualTotal, "USD")} annualized
-                  </span>
+                  {canFinancialView && (
+                    <>
+                      <span className="mx-1.5">·</span>
+                      <span className="tnum">
+                        {formatMoneyFull(headerCounts.annualTotal, "USD")} annualized
+                      </span>
+                    </>
+                  )}
                 </>
               )}
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <SegmentedControl<ViewMode>
+          <div className="flex shrink-0 items-center gap-2 max-md:contents max-md:[&_button]:min-h-10 max-md:[&_a]:min-h-10">
+            {!layout.mobile && <SegmentedControl<ViewMode>
               value={viewMode}
-              onChange={setViewMode}
+              onChange={setDesktopView}
               size="sm"
               options={[
                 { value: "table", label: "Table" },
                 { value: "gallery", label: "Gallery" },
               ]}
-            />
-            <div className="inline-flex rounded-md border border-border bg-surface-2 p-0.5">
+            />}
+            <div className="inline-flex max-md:col-start-1 max-md:justify-self-start rounded-md border border-border bg-surface-2 p-0.5">
               <button
                 type="button"
                 onClick={() => setView("active")}
@@ -1005,7 +1019,7 @@ export function Services() {
                 type="button"
                 onClick={handleExportCsv}
                 disabled={filtered.length === 0}
-                className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-[13px] font-medium text-fg-2 transition-colors hover:border-border-strong hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="max-md:justify-self-end inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-[13px] font-medium text-fg-2 transition-colors hover:border-border-strong hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <ArrowDownTrayIcon className="h-4 w-4" />
                 Export
@@ -1014,7 +1028,7 @@ export function Services() {
             {canEdit && view === "active" && (
               <Link
                 to="/services/new"
-                className="inline-flex items-center gap-2 rounded-md bg-accent px-3 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-accent-strong"
+                className="max-md:row-start-1 max-md:col-start-2 max-md:justify-self-end inline-flex items-center gap-2 rounded-md bg-accent px-3 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-accent-strong"
               >
                 <PlusIcon className="h-4 w-4" />
                 New service
@@ -1034,13 +1048,20 @@ export function Services() {
         ) : (
           <>
             <div className="mb-4 flex flex-wrap items-center gap-2">
-              <div className="min-w-[220px] max-w-sm flex-1">
+              <div className="max-md:w-full md:min-w-[220px] md:max-w-sm md:flex-1">
                 <SearchInput
                   value={search}
                   onChange={setSearch}
+                  inputClassName="max-md:min-h-11 max-md:text-base"
                   placeholder="Search services..."
                 />
               </div>
+              {layout.mobile && (
+                <MobileListControls
+                  {...layout} fields={effectiveColumnDefinitions} rows={services}
+                  filters={filters} setFilters={setFilters} sort={sortState} setSort={setSortState}
+                />
+              )}
               <div className="flex-1" />
               {hasActiveFilters && (
                 <button
@@ -1086,7 +1107,7 @@ export function Services() {
                 No services match your filters.
               </div>
             ) : (
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3">
                 {filtered.map((service) => (
                   <ServiceGalleryCard
                     key={service.id}
@@ -1100,7 +1121,7 @@ export function Services() {
             )}
           </>
         )}
-        {hoveredDescription && (
+        {!layout.mobile && hoveredDescription && (
           <div
             className="pointer-events-none absolute z-[9999] max-w-xs rounded-md border border-border bg-surface px-2 py-1 text-xs text-fg-2 shadow-lg"
             style={{ left: hoveredDescription.left, top: hoveredDescription.top }}

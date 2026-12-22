@@ -274,7 +274,7 @@ function PaletteBody({ onClose }: PaletteProps) {
             }
           }}
         />
-        <span className="kbd">ESC</span>
+        <span className="kbd max-md:hidden">ESC</span>
       </div>
       <div className="p-1.5 max-h-[360px] overflow-auto">
         {filtered.length === 0 ? (
@@ -308,7 +308,7 @@ function PaletteBody({ onClose }: PaletteProps) {
           })
         )}
       </div>
-      <div className="flex items-center gap-3.5 border-t border-border bg-surface-2 px-3.5 py-2 text-[11px] text-fg-3">
+      <div className="hidden md:flex items-center gap-3.5 border-t border-border bg-surface-2 px-3.5 py-2 text-[11px] text-fg-3">
         <span className="flex items-center gap-1.5">
           <CornerDownLeftIcon className="h-3.5 w-3.5" />
           <span>open</span>

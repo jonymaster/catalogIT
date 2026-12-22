@@ -240,7 +240,7 @@ export function HardwareAssetForm({ initial, duplicate = false }: Props = {}) {
   const sectionCardCls =
     "rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm";
 
-  const rowGridCls = "grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-3";
+  const rowGridCls = "grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-3";
 
   const showPurchaseFields = canFinancialView && (!isEdit || (initial?.is_active ?? false));
 
@@ -407,7 +407,7 @@ export function HardwareAssetForm({ initial, duplicate = false }: Props = {}) {
       <div className={sectionCardCls}>
         <HardwareTypeFields value={form} onChange={(patch) => setForm((prev) => ({ ...prev, ...patch }))} />
         {(["quantity", "imei", "imei2"] as const).map((key) => fieldErrors[key] && <p key={key} className="mt-2 text-sm text-danger">{fieldErrors[key]}</p>)}
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           <div>
             <label className={labelCls}>Serial Number{isSimpleHardware(form.hardware_type) ? " (optional)" : " *"}</label>
             <input
@@ -506,7 +506,7 @@ export function HardwareAssetForm({ initial, duplicate = false }: Props = {}) {
         );
       })}
 
-      <div className="flex gap-3">
+      <div className="form-actions flex gap-3">
         <Button type="submit" disabled={saving}>
           {saving ? "Saving..." : isEdit ? "Save Changes" : "Create hardware asset"}
         </Button>

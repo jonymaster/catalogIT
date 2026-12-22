@@ -1,3 +1,5 @@
+import { MobileEditActions } from "../components/MobileEditActions";
+import { RecordTabs } from "../components/RecordTabs";
 import {
   useCallback,
   useEffect,
@@ -336,7 +338,7 @@ export function HardwareAssetDetail() {
   const displayName = editing ? draft.model_name : hardware.model_name;
 
   return (
-    <PageTransition>
+    <PageTransition className="record-page">
       <div className="space-y-6">
         <div className="flex items-center gap-1.5 text-xs text-fg-3">
           <Link to="/hardware" className="hlink">
@@ -405,7 +407,7 @@ export function HardwareAssetDetail() {
               </div>
             )}
           </div>
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+          <div className="record-actions flex shrink-0 flex-wrap items-center justify-end gap-2">
             {canEdit && !editing && (
               <button
                 type="button"
@@ -472,9 +474,10 @@ export function HardwareAssetDetail() {
         )}
 
         <div className="border-b border-gray-200 dark:border-gray-700">
-          <nav className="-mb-px flex flex-wrap gap-1">
+          <RecordTabs active={extraTab ?? location.pathname} className="flex-wrap gap-1">
             <button
               type="button"
+              aria-current={isIndexRoute && !extraTab ? "page" : undefined}
               onClick={() => {
                 setExtraTab(null);
                 navigate(`/hardware/${id}`);
@@ -502,6 +505,7 @@ export function HardwareAssetDetail() {
             </NavLink>
             <button
               type="button"
+              aria-current={isIndexRoute && extraTab ? "page" : undefined}
               onClick={() => {
                 if (!isIndexRoute) navigate(`/hardware/${id}`);
                 setExtraTab("activity");
@@ -514,7 +518,7 @@ export function HardwareAssetDetail() {
             >
               Activity
             </button>
-          </nav>
+          </RecordTabs>
         </div>
 
         {extraTab === "activity" ? (
@@ -526,6 +530,14 @@ export function HardwareAssetDetail() {
           </Panel>
         ) : (
           <Outlet context={outletContext} />
+        )}
+        {canEdit && editing && isIndexRoute && !extraTab && (
+          <MobileEditActions
+            saving={saving}
+            error={saveError ?? (Object.keys(errors).length ? "Check the highlighted fields above." : null)}
+            onSave={handleSave}
+            onCancel={() => setEditing(false)}
+          />
         )}
       </div>
     </PageTransition>

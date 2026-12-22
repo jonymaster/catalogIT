@@ -1,3 +1,4 @@
+import { MobileSpendBar } from "./MobileSpendBar";
 import {
   buildChartAxis,
   formatChartTickMoney,
@@ -53,9 +54,22 @@ export function BarChart({
 
   return (
     <div className="w-full">
+      <div className="md:hidden print:hidden">
+        {data.map((bar, i) => (
+          <MobileSpendBar
+            key={bar.label}
+            label={bar.label}
+            value={bar.value}
+            fraction={axis.valueToHeightFraction(bar.value)}
+            onSelect={onBarClick && (() => onBarClick(i))}
+          >
+            <span className="w-full" style={{ background: bar.color || color }} />
+          </MobileSpendBar>
+        ))}
+      </div>
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="w-full"
+        className="hidden w-full md:block print:block"
         style={{ maxHeight: height }}
       >
         {TICK_FRACS.map((f) => {

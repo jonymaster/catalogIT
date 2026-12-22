@@ -8,7 +8,7 @@ export function ServiceCreate() {
   const duplicateFrom = (location.state as { duplicateFrom?: Service } | null)
     ?.duplicateFrom;
   return (
-    <PageTransition>
+    <PageTransition className="record-page">
     <div className="space-y-6">
       <div>
         <Link
@@ -26,7 +26,7 @@ export function ServiceCreate() {
           </p>
         )}
       </div>
-      <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm p-6">
+      <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm p-6 record-form">
         <ServiceForm
           key={duplicateFrom?.id ?? "new"}
           initial={duplicateFrom}

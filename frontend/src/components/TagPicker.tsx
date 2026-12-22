@@ -182,7 +182,7 @@ export function TagPicker({ value, onChange, disabled }: Props) {
         {value.map((tag) => (
           <span
             key={tag.id}
-            className="inline-flex items-center gap-1"
+            className="inline-flex max-md:max-w-full items-center gap-1"
             onClick={(event) => event.stopPropagation()}
           >
             <ColoredReferenceBadge label={tag.name} color={tag.color} />
@@ -191,7 +191,7 @@ export function TagPicker({ value, onChange, disabled }: Props) {
                 type="button"
                 aria-label={`Remove ${tag.name}`}
                 onClick={() => removeTag(tag.id)}
-                className="inline-flex h-4 w-4 items-center justify-center rounded-full text-fg-3 hover:bg-surface-2 hover:text-fg"
+                className="inline-flex h-4 w-4 max-md:size-8 max-md:shrink-0 items-center justify-center rounded-full text-fg-3 hover:bg-surface-2 hover:text-fg"
               >
                 <XMarkIcon className="h-3 w-3" />
               </button>

@@ -8,7 +8,7 @@ export function CostRecordCreate() {
   if (!id) return null;
 
   return (
-    <PageTransition>
+    <PageTransition className="record-page">
     <div className="space-y-6">
       <div>
         <Link
@@ -21,7 +21,7 @@ export function CostRecordCreate() {
           Add Cost Record
         </h1>
       </div>
-      <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm p-6">
+      <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm p-6 record-form">
         <CostRecordForm serviceId={id} />
       </div>
     </div>

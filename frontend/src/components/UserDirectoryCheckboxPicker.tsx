@@ -214,7 +214,7 @@ export function UserDirectoryCheckboxPicker({
                       <span className="block truncate text-sm font-medium">
                         {u.first_name} {u.last_name}
                       </span>
-                      <span className={`block truncate text-xs ${mutedText}`}>
+                      <span className={`block truncate max-md:whitespace-normal max-md:[overflow-wrap:anywhere] text-xs ${mutedText}`}>
                         {u.email}
                       </span>
                     </span>
@@ -260,7 +260,7 @@ export function UserDirectoryCheckboxPicker({
                       <span className="block truncate text-sm font-medium">
                         {u.first_name} {u.last_name}
                       </span>
-                      <span className={`block truncate text-xs ${mutedText}`}>
+                      <span className={`block truncate max-md:whitespace-normal max-md:[overflow-wrap:anywhere] text-xs ${mutedText}`}>
                         {u.email}
                       </span>
                     </span>

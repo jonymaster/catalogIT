@@ -1,3 +1,6 @@
+import { MobileEditActions } from "../components/MobileEditActions";
+import { RecordDialog } from "../components/RecordDialog";
+import { RecordTabs } from "../components/RecordTabs";
 import { hardwareTypeLabel } from "../hardware/hardwareTypes";
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
@@ -272,7 +275,7 @@ function GeneralPanel({
   return (
     <section className="rounded-xl border border-border bg-surface p-6 shadow-sm">
       <h2 className="mb-4 text-base font-semibold text-fg">General</h2>
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
         {editing && isLocal && (
           <>
             <Row label="First name">
@@ -476,7 +479,7 @@ function ServicesTable({
   const navigate = useNavigate();
   return (
     <div className="overflow-hidden rounded-[10px] border border-border bg-surface">
-      <table className="min-w-full text-left">
+      <table className="record-table min-w-full text-left">
         <thead>
           <tr className="border-b border-border bg-surface-2">
             {["Service", "Vendor", "Category", "Status", "Annual cost", "Renewal", ""].map(
@@ -513,8 +516,8 @@ function ServicesTable({
                     <span className="record-primary-label truncate font-medium">{s.name}</span>
                   </div>
                 </td>
-                <td className="px-3 py-2.5 text-fg-3">{s.vendor?.name ?? "—"}</td>
-                <td className="px-3 py-2.5">
+                <td data-label="Vendor" className="px-3 py-2.5 text-fg-3">{s.vendor?.name ?? "—"}</td>
+                <td data-label="Category" className="px-3 py-2.5">
                   {s.category_rel ? (
                     <ColoredReferenceBadge
                       label={s.category_rel.name}
@@ -524,7 +527,7 @@ function ServicesTable({
                     <span className="text-fg-4">—</span>
                   )}
                 </td>
-                <td className="px-3 py-2.5">
+                <td data-label="Status" className="px-3 py-2.5">
                   {s.service_status ? (
                     <ColoredReferenceBadge
                       label={s.service_status.name}
@@ -534,14 +537,14 @@ function ServicesTable({
                     <StatusBadge status={s.status} />
                   )}
                 </td>
-                <td className="tnum px-3 py-2.5 text-right">
+                <td data-label="Annual cost" className="tnum px-3 py-2.5 text-right">
                   {annual == null ? (
                     <span className="text-fg-4">—</span>
                   ) : (
                     formatMoneyFull(annual)
                   )}
                 </td>
-                <td className="px-3 py-2.5">
+                <td data-label="Renewal" className="px-3 py-2.5">
                   {s.renewal_date ? (
                     <div className="flex items-center gap-2">
                       <span className="tnum text-fg-3">{s.renewal_date}</span>
@@ -582,7 +585,7 @@ function HardwareTable({
   const navigate = useNavigate();
   return (
     <div className="overflow-hidden rounded-[10px] border border-border bg-surface">
-      <table className="min-w-full text-left">
+      <table className="record-table min-w-full text-left">
         <thead>
           <tr className="border-b border-border bg-surface-2">
             {["Device", "Serial", "Type", "Quantity", "Location", ""].map((h, i) => (
@@ -610,17 +613,17 @@ function HardwareTable({
                     <span className="record-primary-label truncate font-medium">{l.model_name}</span>
                   </span>
                 </td>
-                <td
+                <td data-label="Serial number"
                   className="mono px-3 py-2.5 text-fg-3"
                   style={{ fontSize: 11.5 }}
                 >
                   {l.serial_number || "—"}
                 </td>
-                <td className="px-3 py-2.5 text-fg-3">
+                <td data-label="Type" className="px-3 py-2.5 text-fg-3">
                   {hardwareTypeLabel(l.hardware_type)}
                 </td>
-                <td className="tnum px-3 py-2.5 text-fg-3">{l.quantity}</td>
-                <td className="tnum px-3 py-2.5 text-fg-3">{l.hardware_location?.name || "—"}</td>
+                <td data-label="Quantity" className="tnum px-3 py-2.5 text-fg-3">{l.quantity}</td>
+                <td data-label="Location" className="tnum px-3 py-2.5 text-fg-3">{l.hardware_location?.name || "—"}</td>
                 <td
                   className="px-3 py-2.5 text-right"
                   onClick={(e) => e.stopPropagation()}
@@ -1014,7 +1017,7 @@ export function UserDetail() {
   }
 
   return (
-    <PageTransition>
+    <PageTransition className="record-page">
       <div>
         <div className="mb-3.5 flex items-center gap-1.5 text-[12.5px] text-fg-3">
           <Link to="/users" className="hlink">
@@ -1058,7 +1061,7 @@ export function UserDetail() {
               {neutralChip(user.timezone?.trim() || "UTC")}
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="record-actions flex shrink-0 items-center gap-2">
             {canEdit && !editing && isLocal && (
               <button
                 type="button"
@@ -1119,7 +1122,15 @@ export function UserDetail() {
           />
         </div>
 
-        <div className="mb-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {canEdit && editing && (
+          <MobileEditActions
+            saving={saving}
+            error={saveError}
+            onSave={handleSave}
+            onCancel={cancelEditing}
+          />
+        )}
+        <div className="mb-5 grid grid-cols-2 gap-2.5 md:grid-cols-4">
           <StatCard
             label="Services assigned"
             value={assignedServices.length}
@@ -1143,7 +1154,7 @@ export function UserDetail() {
         </div>
 
         <div className="mb-4 border-b border-border">
-          <nav className="-mb-px flex gap-5 overflow-x-auto">
+          <RecordTabs active={tab} className="gap-5 overflow-x-auto">
             {TABS.map((t) => {
               const count =
                 t.id === "assigned"
@@ -1158,6 +1169,7 @@ export function UserDetail() {
                 <button
                   key={t.id}
                   type="button"
+                  aria-current={active ? "page" : undefined}
                   onClick={() => setTab(t.id)}
                   className={`whitespace-nowrap border-b-2 px-1 pb-2.5 text-[13.5px] font-medium transition-colors ${
                     active
@@ -1172,7 +1184,7 @@ export function UserDetail() {
                 </button>
               );
             })}
-          </nav>
+          </RecordTabs>
         </div>
 
         {tab === "assigned" &&
@@ -1236,12 +1248,14 @@ export function UserDetail() {
       </div>
 
       {deleteOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
+        <RecordDialog
+          busy={deleteSubmitting}
+          onDismiss={() => setDeleteOpen(false)}
+          titleId="delete-user-title"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4"
+        >
           <div
             className="my-auto w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-lg"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-user-title"
           >
             <h2 id="delete-user-title" className="text-lg font-medium text-fg">
               Delete user?
@@ -1254,7 +1268,7 @@ export function UserDetail() {
                 {deleteError}
               </div>
             )}
-            <div className="mt-4 flex justify-end gap-2">
+            <div className="mt-4 dialog-actions flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setDeleteOpen(false)}
@@ -1275,16 +1289,18 @@ export function UserDetail() {
               </button>
             </div>
           </div>
-        </div>
+        </RecordDialog>
       )}
 
       {resetOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
+        <RecordDialog
+          busy={resetSubmitting}
+          onDismiss={() => setResetOpen(false)}
+          titleId="reset-password-title"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4"
+        >
           <div
             className="my-auto w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-lg"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="reset-password-title"
           >
             <h2 id="reset-password-title" className="text-lg font-medium text-fg">
               Reset password
@@ -1324,7 +1340,7 @@ export function UserDetail() {
                   {resetError}
                 </div>
               )}
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="dialog-actions flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setResetOpen(false)}
@@ -1343,7 +1359,7 @@ export function UserDetail() {
               </div>
             </form>
           </div>
-        </div>
+        </RecordDialog>
       )}
     </PageTransition>
   );
